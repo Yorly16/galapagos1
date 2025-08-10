@@ -20,7 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Checkbox } from '@/components/ui/checkbox';
-import { ArrowLeft, PlusCircle, Trash2, Search, Wand2 } from 'lucide-react';
+import { ArrowLeft, PlusCircle, Trash2, Search, Wand2, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
 
 const initialState = {
@@ -85,7 +85,12 @@ export default function AddSpeciesPage() {
     const [showPublicDataChecked, setShowPublicDataChecked] = useState<boolean>(false);
     const [historicalData, setHistoricalData] = useState<HistoricalDataPoint[]>([]);
     const [islandPresence, setIslandPresence] = useState<Record<string, boolean>>({});
-
+    
+    // Add mounted state
+    // Remove these lines:
+    // const [mounted, setMounted] = useState(false);
+    // const [showSpeciesHelper, setShowSpeciesHelper] = useState(false);
+    
     const prevMessageRef = useRef<string | undefined>();
     
     useEffect(() => {
@@ -196,287 +201,337 @@ export default function AddSpeciesPage() {
                     </Link>
                 </Button>
 
-                <Card className="shadow-xl">
-                    <CardHeader>
-                        <CardTitle className="text-3xl font-headline text-primary">{t.addSpecies_title}</CardTitle>
-                        <CardDescription>{t.addSpecies_description}</CardDescription>
-                    </CardHeader>
-                    <CardContent>
-                        <form key={formKey} ref={formRef} action={formAction} className="space-y-6">
-                            <input type="hidden" name="userRole" value={role || ''} />
-                            <input type="hidden" name="userEmail" value={userEmail || ''} />
-                            <input type="hidden" name="historicalData" value={JSON.stringify(historicalData)} />
-                            <input type="hidden" name="imageUrl" value={imageFileValue} />
-                            
-                            <Accordion type="multiple" defaultValue={['item-0']} className="w-full">
-                                <AccordionItem value="item-0">
-                                    <AccordionTrigger className="text-xl font-headline">Asistente de Creación (Opcional)</AccordionTrigger>
-                                    <AccordionContent className="space-y-2 pt-4">
-                                        <Label htmlFor="templateSearch">Buscar especie existente para usar como plantilla</Label>
-                                         <div className="relative">
-                                            <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                            <Input 
-                                                id="templateSearch"
-                                                placeholder="Buscar por nombre..."
-                                                value={templateSearch}
-                                                onChange={(e) => setTemplateSearch(e.target.value)}
-                                                onKeyDown={handleTemplateKeyDown}
-                                                className="pl-9"
-                                            />
-                                        </div>
-                                        {matchingTemplates.length > 0 && (
-                                            <div className="border rounded-md p-2 mt-2 space-y-1">
-                                                {matchingTemplates.map(species => (
-                                                    <div key={species.id} className="flex justify-between items-center p-1 rounded hover:bg-muted">
-                                                        <span>{species.spanishCommonName}</span>
-                                                        <Button type="button" size="sm" variant="outline" onClick={() => applyTemplate(species)}>
-                                                            <Wand2 className="mr-2 h-4 w-4"/> Usar como Plantilla
-                                                        </Button>
+                {/* Layout principal con grid para formulario y buscador */}
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
+                    {/* Formulario de añadir especie */}
+                    <div className="space-y-6">
+                        <Card className="shadow-xl">
+                            <CardHeader>
+                                <CardTitle className="text-3xl font-headline text-primary">{t.addSpecies_title}</CardTitle>
+                                <CardDescription>{t.addSpecies_description}</CardDescription>
+                            </CardHeader>
+                            <CardContent>
+                                <form key={formKey} ref={formRef} action={formAction} className="space-y-6">
+                                    <input type="hidden" name="userRole" value={role || ''} />
+                                    <input type="hidden" name="userEmail" value={userEmail || ''} />
+                                    <input type="hidden" name="historicalData" value={JSON.stringify(historicalData)} />
+                                    <input type="hidden" name="imageUrl" value={imageFileValue} />
+                                    
+                                    <Accordion type="multiple" defaultValue={['item-0']} className="w-full">
+                                        <AccordionItem value="item-0">
+                                            <AccordionTrigger className="text-xl font-headline">Asistente de Creación (Opcional)</AccordionTrigger>
+                                            <AccordionContent className="space-y-2 pt-4">
+                                                <Label htmlFor="templateSearch">Buscar especie existente para usar como plantilla</Label>
+                                                 <div className="relative">
+                                                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                                                    <Input 
+                                                        id="templateSearch"
+                                                        placeholder="Buscar por nombre..."
+                                                        value={templateSearch}
+                                                        onChange={(e) => setTemplateSearch(e.target.value)}
+                                                        onKeyDown={handleTemplateKeyDown}
+                                                        className="pl-9"
+                                                    />
+                                                </div>
+                                                {matchingTemplates.length > 0 && (
+                                                    <div className="border rounded-md p-2 mt-2 space-y-1">
+                                                        {matchingTemplates.map(species => (
+                                                            <div key={species.id} className="flex justify-between items-center p-1 rounded hover:bg-muted">
+                                                                <span>{species.spanishCommonName}</span>
+                                                                <Button type="button" size="sm" variant="outline" onClick={() => applyTemplate(species)}>
+                                                                    <Wand2 className="mr-2 h-4 w-4"/> Usar como Plantilla
+                                                                </Button>
+                                                            </div>
+                                                        ))}
                                                     </div>
-                                                ))}
-                                            </div>
-                                        )}
-                                        <p className="text-xs text-muted-foreground">Escribe el nombre de una especie similar, luego presiona Enter o haz clic en "Usar como Plantilla".</p>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            </Accordion>
+                                                )}
+                                                <p className="text-xs text-muted-foreground">Escribe el nombre de una especie similar, luego presiona Enter o haz clic en "Usar como Plantilla".</p>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    </Accordion>
 
-                            <Accordion type="multiple" defaultValue={['item-1']} className="w-full">
-                                <AccordionItem value="item-1">
-                                    <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_names}</AccordionTrigger>
-                                    <AccordionContent className="space-y-4 pt-4">
-                                        <div>
-                                            <Label htmlFor="spanishCommonName" className="font-semibold">{t.addSpecies_label_spanishName}</Label>
-                                            <Input id="spanishCommonName" name="spanishCommonName" required className="mt-1" value={spanishName} onChange={e => setSpanishName(e.target.value)} />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="englishCommonName" className="font-semibold">{t.addSpecies_label_englishName}</Label>
-                                            <Input id="englishCommonName" name="englishCommonName" className="mt-1" value={englishName} onChange={e => setEnglishName(e.target.value)}/>
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="genus" className="font-semibold">{t.genus}</Label>
-                                            <Input id="genus" name="genus" className="mt-1" value={genus} onChange={e => setGenus(e.target.value)}/>
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="specificEpithet" className="font-semibold">{t.specificEpithet}</Label>
-                                            <Input id="specificEpithet" name="specificEpithet" className="mt-1" value={specificEpithet} onChange={e => setSpecificEpithet(e.target.value)}/>
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-                                
-                                <AccordionItem value="item-2">
-                                    <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_status}</AccordionTrigger>
-                                    <AccordionContent className="space-y-4 pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <div>
-                                            <Label htmlFor="iucnStatus" className="font-semibold">{t.iucnStatus}</Label>
-                                            <Select name="iucnStatus" defaultValue="Datos Insuficientes">
-                                                <SelectTrigger id="iucnStatus" className="mt-1">
-                                                    <SelectValue placeholder={t.selectPlaceholder} />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {conservationStatusOptions.map(status => (
-                                                        <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                            <p className="text-xs text-muted-foreground mt-1">
-                                                {t.iucnDescription}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="populationTrend" className="font-semibold">{t.populationTrend}</Label>
-                                            <Select name="populationTrend" defaultValue="unknown">
-                                                <SelectTrigger id="populationTrend" className="mt-1">
-                                                    <SelectValue placeholder={t.selectPlaceholder} />
-                                                </SelectTrigger>
-                                                <SelectContent>
-                                                    {populationTrendOptions.map(opt => (
-                                                        <SelectItem key={opt.value} value={opt.value}>{t[opt.label]}</SelectItem>
-                                                    ))}
-                                                </SelectContent>
-                                            </Select>
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
+                                    <Accordion type="multiple" defaultValue={['item-1']} className="w-full">
+                                        <AccordionItem value="item-1">
+                                            <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_names}</AccordionTrigger>
+                                            <AccordionContent className="space-y-4 pt-4">
+                                                <div>
+                                                    <Label htmlFor="spanishCommonName" className="font-semibold">{t.addSpecies_label_spanishName}</Label>
+                                                    <Input id="spanishCommonName" name="spanishCommonName" required className="mt-1" value={spanishName} onChange={e => setSpanishName(e.target.value)} />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="englishCommonName" className="font-semibold">{t.addSpecies_label_englishName}</Label>
+                                                    <Input id="englishCommonName" name="englishCommonName" className="mt-1" value={englishName} onChange={e => setEnglishName(e.target.value)}/>
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="genus" className="font-semibold">{t.genus}</Label>
+                                                    <Input id="genus" name="genus" className="mt-1" value={genus} onChange={e => setGenus(e.target.value)}/>
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="specificEpithet" className="font-semibold">{t.specificEpithet}</Label>
+                                                    <Input id="specificEpithet" name="specificEpithet" className="mt-1" value={specificEpithet} onChange={e => setSpecificEpithet(e.target.value)}/>
+                                                </div>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                        
+                                        <AccordionItem value="item-2">
+                                            <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_status}</AccordionTrigger>
+                                            <AccordionContent className="space-y-4 pt-4 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                <div>
+                                                    <Label htmlFor="iucnStatus" className="font-semibold">{t.iucnStatus}</Label>
+                                                    <Select name="iucnStatus" defaultValue="Datos Insuficientes">
+                                                        <SelectTrigger id="iucnStatus" className="mt-1">
+                                                            <SelectValue placeholder={t.selectPlaceholder} />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {conservationStatusOptions.map(status => (
+                                                                <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                    <p className="text-xs text-muted-foreground mt-1">
+                                                        {t.iucnDescription}
+                                                    </p>
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="populationTrend" className="font-semibold">{t.populationTrend}</Label>
+                                                    <Select name="populationTrend" defaultValue="unknown">
+                                                        <SelectTrigger id="populationTrend" className="mt-1">
+                                                            <SelectValue placeholder={t.selectPlaceholder} />
+                                                        </SelectTrigger>
+                                                        <SelectContent>
+                                                            {populationTrendOptions.map(opt => (
+                                                                <SelectItem key={opt.value} value={opt.value}>{t[opt.label]}</SelectItem>
+                                                            ))}
+                                                        </SelectContent>
+                                                    </Select>
+                                                </div>
+                                            </AccordionContent>
+                                        </AccordionItem>
 
-                                <AccordionItem value="item-3">
-                                    <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_distribution}</AccordionTrigger>
-                                    <AccordionContent className="space-y-4 pt-4">
-                                        <div>
-                                            <Label htmlFor="habitat" className="font-semibold">{t.habitat}</Label>
-                                            <Input id="habitat" name="habitat" className="mt-1" />
-                                        </div>
-                                        <div>
-                                            <Label className="font-semibold">{t.addSpecies_label_islands}</Label>
-                                            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 mt-2 p-4 border rounded-md">
-                                                {islandKeys.map(island => (
-                                                    <div key={island.id as string} className="flex items-center space-x-2">
-                                                        <Checkbox 
-                                                          id={island.id as string} 
-                                                          name={island.id as string}
-                                                          checked={islandPresence[island.id as string] || false}
-                                                          onCheckedChange={(checked) => setIslandPresence(prev => ({...prev, [island.id as string]: !!checked}))}
-                                                        />
-                                                        <Label htmlFor={island.id as string} className="text-sm font-normal">{island.label}</Label>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-
-                                <AccordionItem value="item-4">
-                                    <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_descriptions}</AccordionTrigger>
-                                    <AccordionContent className="space-y-4 pt-4">
-                                        <div>
-                                            <Label htmlFor="spanishDescription" className="font-semibold">{t.addSpecies_label_spanishDesc}</Label>
-                                            <Textarea id="spanishDescription" name="spanishDescription" rows={5} className="mt-1" />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="englishDescription" className="font-semibold">{t.addSpecies_label_englishDesc}</Label>
-                                            <Textarea id="englishDescription" name="englishDescription" rows={5} className="mt-1" />
-                                        </div>
-                                        <div>
-                                            <Label htmlFor="threats" className="font-semibold">{t.addSpecies_label_threats}</Label>
-                                            <Input id="threats" name="threats" className="mt-1" />
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-
-                                <AccordionItem value="item-5">
-                                    <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_image}</AccordionTrigger>
-                                    <AccordionContent className="space-y-2 pt-4">
-                                        <Label htmlFor="imageUpload" className="font-semibold">{t.addSpecies_label_uploadImage}</Label>
-                                        <div className="mt-1 flex items-center gap-4">
-                                            {imagePreview && (
-                                                <Image 
-                                                    src={imagePreview} 
-                                                    alt="Previsualización" 
-                                                    width={100} 
-                                                    height={100} 
-                                                    className="rounded-md object-cover aspect-square"
-                                                    key={imagePreview} 
-                                                />
-                                            )}
-                                            <Input 
-                                                id="imageUpload" 
-                                                name="imageUpload" 
-                                                type="file" 
-                                                accept="image/*" 
-                                                onChange={handleImageChange}
-                                                className="block w-full text-sm text-slate-500
-                                                        file:mr-4 file:py-2 file:px-4
-                                                        file:rounded-full file:border-0
-                                                        file:text-sm file:font-semibold
-                                                        file:bg-primary/10 file:text-primary
-                                                        hover:file:bg-primary/20"
-                                            />
-                                        </div>
-                                        <p className="mt-1 text-xs text-muted-foreground">
-                                            {t.addSpecies_image_hint}
-                                        </p>
-                                    </AccordionContent>
-                                </AccordionItem>
-                                
-                                <AccordionItem value="item-6">
-                                    <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_visibility}</AccordionTrigger>
-                                    <AccordionContent className="space-y-4 pt-4">
-                                        <div className="flex items-center space-x-2">
-                                            <Checkbox
-                                                id="showHistoricalDataToPublic"
-                                                name="showHistoricalDataToPublic"
-                                                checked={showPublicDataChecked}
-                                                onCheckedChange={(checked) => setShowPublicDataChecked(Boolean(checked))}
-                                            />
-                                            <Label htmlFor="showHistoricalDataToPublic" className="text-sm font-normal">
-                                                {t.addSpecies_label_showPublic}
-                                            </Label>
-                                        </div>
-                                    </AccordionContent>
-                                </AccordionItem>
-
-                                <AccordionItem value="item-7">
-                                    <AccordionTrigger className="text-xl font-headline">{t.historicalData}</AccordionTrigger>
-                                    <AccordionContent className="space-y-4 pt-4">
-                                        <div className="space-y-3">
-                                            {historicalData.map((point, index) => (
-                                                <div key={index} className="flex flex-col gap-2 p-3 border rounded-md bg-muted/50">
-                                                    <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-end">
-                                                        <div>
-                                                            <Label htmlFor={`year-${index}`} className="text-xs font-semibold">{t.year}</Label>
-                                                            <Input
-                                                                id={`year-${index}`}
-                                                                type="number"
-                                                                value={point.year}
-                                                                onChange={(e) => handleHistoricalDataChange(index, 'year', e.target.value)}
-                                                                placeholder={t.year}
-                                                                className="mt-1"
-                                                            />
-                                                        </div>
-                                                        <div>
-                                                            <Label htmlFor={`value-${index}`} className="text-xs font-semibold">{t.value}</Label>
-                                                            <Input
-                                                                id={`value-${index}`}
-                                                                type="number"
-                                                                value={point.value}
-                                                                onChange={(e) => handleHistoricalDataChange(index, 'value', e.target.value)}
-                                                                placeholder={t.value}
-                                                                className="mt-1"
-                                                            />
-                                                        </div>
-                                                        <div>
-                                                            <Label htmlFor={`unit-${index}`} className="text-xs font-semibold">{t.unit}</Label>
-                                                            <Input
-                                                                id={`unit-${index}`}
-                                                                value={point.unit}
-                                                                onChange={(e) => handleHistoricalDataChange(index, 'unit', e.target.value)}
-                                                                placeholder={t.unit}
-                                                                className="mt-1"
-                                                            />
-                                                        </div>
-                                                        <Button
-                                                            type="button"
-                                                            variant="destructive"
-                                                            size="icon"
-                                                            onClick={() => removeHistoricalDataPoint(index)}
-                                                            aria-label={t.deleteButton}
-                                                        >
-                                                            <Trash2 className="h-4 w-4" />
-                                                            <span className="sr-only">{t.deleteButton}</span>
-                                                        </Button>
-                                                    </div>
-                                                    <div>
-                                                        <Label htmlFor={`description-${index}`} className="text-xs font-semibold">{t.description} ({t.optional})</Label>
-                                                        <Input
-                                                            id={`description-${index}`}
-                                                            value={point.description || ''}
-                                                            onChange={(e) => handleHistoricalDataChange(index, 'description', e.target.value)}
-                                                            placeholder={t.descriptionPlaceholder}
-                                                            className="mt-1"
-                                                        />
+                                        <AccordionItem value="item-3">
+                                            <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_distribution}</AccordionTrigger>
+                                            <AccordionContent className="space-y-4 pt-4">
+                                                <div>
+                                                    <Label htmlFor="habitat" className="font-semibold">{t.habitat}</Label>
+                                                    <Input id="habitat" name="habitat" className="mt-1" />
+                                                </div>
+                                                <div>
+                                                    <Label className="font-semibold">{t.addSpecies_label_islands}</Label>
+                                                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 mt-2 p-4 border rounded-md">
+                                                        {islandKeys.map(island => (
+                                                            <div key={island.id as string} className="flex items-center space-x-2">
+                                                                <Checkbox 
+                                                                  id={island.id as string} 
+                                                                  name={island.id as string}
+                                                                  checked={islandPresence[island.id as string] || false}
+                                                                  onCheckedChange={(checked) => setIslandPresence(prev => ({...prev, [island.id as string]: !!checked}))}
+                                                                />
+                                                                <Label htmlFor={island.id as string} className="text-sm font-normal">{island.label}</Label>
+                                                            </div>
+                                                        ))}
                                                     </div>
                                                 </div>
-                                            ))}
-                                        </div>
-                                        <Button
-                                            type="button"
-                                            variant="outline"
-                                            onClick={addHistoricalDataPoint}
-                                            className="mt-4"
-                                        >
-                                            <PlusCircle className="mr-2 h-4 w-4" />
-                                            {t.addDataPoint}
-                                        </Button>
-                                    </AccordionContent>
-                                </AccordionItem>
-                            </Accordion>
+                                            </AccordionContent>
+                                        </AccordionItem>
 
-                            <div className="flex justify-end pt-4">
-                                <SubmitButton />
-                            </div>
-                        </form>
-                    </CardContent>
-                </Card>
+                                        <AccordionItem value="item-4">
+                                            <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_descriptions}</AccordionTrigger>
+                                            <AccordionContent className="space-y-4 pt-4">
+                                                <div>
+                                                    <Label htmlFor="spanishDescription" className="font-semibold">{t.addSpecies_label_spanishDesc}</Label>
+                                                    <Textarea id="spanishDescription" name="spanishDescription" rows={5} className="mt-1" />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="englishDescription" className="font-semibold">{t.addSpecies_label_englishDesc}</Label>
+                                                    <Textarea id="englishDescription" name="englishDescription" rows={5} className="mt-1" />
+                                                </div>
+                                                <div>
+                                                    <Label htmlFor="threats" className="font-semibold">{t.addSpecies_label_threats}</Label>
+                                                    <Input id="threats" name="threats" className="mt-1" />
+                                                </div>
+                                            </AccordionContent>
+                                        </AccordionItem>
+
+                                        <AccordionItem value="item-5">
+                                            <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_image}</AccordionTrigger>
+                                            <AccordionContent className="space-y-2 pt-4">
+                                                <Label htmlFor="imageUpload" className="font-semibold">{t.addSpecies_label_uploadImage}</Label>
+                                                <div className="mt-1 flex items-center gap-4">
+                                                    {imagePreview && (
+                                                        <Image 
+                                                            src={imagePreview} 
+                                                            alt="Previsualización" 
+                                                            width={100} 
+                                                            height={100} 
+                                                            className="rounded-md object-cover aspect-square"
+                                                            key={imagePreview} 
+                                                        />
+                                                    )}
+                                                    <Input 
+                                                        id="imageUpload" 
+                                                        name="imageUpload" 
+                                                        type="file" 
+                                                        accept="image/*" 
+                                                        onChange={handleImageChange}
+                                                        className="block w-full text-sm text-slate-500
+                                                                file:mr-4 file:py-2 file:px-4
+                                                                file:rounded-full file:border-0
+                                                                file:text-sm file:font-semibold
+                                                                file:bg-primary/10 file:text-primary
+                                                                hover:file:bg-primary/20"
+                                                    />
+                                                </div>
+                                                <p className="mt-1 text-xs text-muted-foreground">
+                                                    {t.addSpecies_image_hint}
+                                                </p>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                        
+                                        <AccordionItem value="item-6">
+                                            <AccordionTrigger className="text-xl font-headline">{t.addSpecies_section_visibility}</AccordionTrigger>
+                                            <AccordionContent className="space-y-4 pt-4">
+                                                <div className="flex items-center space-x-2">
+                                                    <Checkbox
+                                                        id="showHistoricalDataToPublic"
+                                                        name="showHistoricalDataToPublic"
+                                                        checked={showPublicDataChecked}
+                                                        onCheckedChange={(checked) => setShowPublicDataChecked(Boolean(checked))}
+                                                    />
+                                                    <Label htmlFor="showHistoricalDataToPublic" className="text-sm font-normal">
+                                                        {t.addSpecies_label_showPublic}
+                                                    </Label>
+                                                </div>
+                                            </AccordionContent>
+                                        </AccordionItem>
+
+                                        <AccordionItem value="item-7">
+                                            <AccordionTrigger className="text-xl font-headline">{t.historicalData}</AccordionTrigger>
+                                            <AccordionContent className="space-y-4 pt-4">
+                                                <div className="space-y-3">
+                                                    {historicalData.map((point, index) => (
+                                                        <div key={index} className="flex flex-col gap-2 p-3 border rounded-md bg-muted/50">
+                                                            <div className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2 items-end">
+                                                                <div>
+                                                                    <Label htmlFor={`year-${index}`} className="text-xs font-semibold">{t.year}</Label>
+                                                                    <Input
+                                                                        id={`year-${index}`}
+                                                                        type="number"
+                                                                        value={point.year}
+                                                                        onChange={(e) => handleHistoricalDataChange(index, 'year', e.target.value)}
+                                                                        placeholder={t.year}
+                                                                        className="mt-1"
+                                                                    />
+                                                                </div>
+                                                                <div>
+                                                                    <Label htmlFor={`value-${index}`} className="text-xs font-semibold">{t.value}</Label>
+                                                                    <Input
+                                                                        id={`value-${index}`}
+                                                                        type="number"
+                                                                        value={point.value}
+                                                                        onChange={(e) => handleHistoricalDataChange(index, 'value', e.target.value)}
+                                                                        placeholder={t.value}
+                                                                        className="mt-1"
+                                                                    />
+                                                                </div>
+                                                                <div>
+                                                                    <Label htmlFor={`unit-${index}`} className="text-xs font-semibold">{t.unit}</Label>
+                                                                    <Input
+                                                                        id={`unit-${index}`}
+                                                                        value={point.unit}
+                                                                        onChange={(e) => handleHistoricalDataChange(index, 'unit', e.target.value)}
+                                                                        placeholder={t.unit}
+                                                                        className="mt-1"
+                                                                    />
+                                                                </div>
+                                                                <Button
+                                                                    type="button"
+                                                                    variant="destructive"
+                                                                    size="icon"
+                                                                    onClick={() => removeHistoricalDataPoint(index)}
+                                                                    aria-label={t.deleteButton}
+                                                                >
+                                                                    <Trash2 className="h-4 w-4" />
+                                                                    <span className="sr-only">{t.deleteButton}</span>
+                                                                </Button>
+                                                            </div>
+                                                            <div>
+                                                                <Label htmlFor={`description-${index}`} className="text-xs font-semibold">{t.description} ({t.optional})</Label>
+                                                                <Input
+                                                                    id={`description-${index}`}
+                                                                    value={point.description || ''}
+                                                                    onChange={(e) => handleHistoricalDataChange(index, 'description', e.target.value)}
+                                                                    placeholder={t.descriptionPlaceholder}
+                                                                    className="mt-1"
+                                                                />
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                                <Button
+                                                    type="button"
+                                                    variant="outline"
+                                                    onClick={addHistoricalDataPoint}
+                                                    className="mt-4"
+                                                >
+                                                    <PlusCircle className="mr-2 h-4 w-4" />
+                                                    {t.addDataPoint}
+                                                </Button>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    </Accordion>
+
+                                    <div className="flex justify-end pt-4">
+                                        <SubmitButton />
+                                    </div>
+                                </form>
+                            </CardContent>
+                        </Card>
+                    </div>
+
+                    {/* Panel del buscador de especies */}
+                    <div className="space-y-6">
+                        <Card className="shadow-xl h-fit">
+                            <CardHeader>
+                                <div>
+                                    <CardTitle className="text-2xl font-headline text-primary flex items-center gap-2">
+                                        <Search className="h-6 w-6" />
+                                        Buscador de Especies
+                                    </CardTitle>
+                                    <CardDescription>
+                                        Utiliza esta herramienta para buscar información detallada sobre especies y luego completa manualmente el formulario.
+                                    </CardDescription>
+                                </div>
+                            </CardHeader>
+                            <CardContent>
+                                <div className="space-y-4">
+                                    <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                                        <h4 className="font-semibold text-blue-900 mb-2">💡 Cómo usar esta herramienta:</h4>
+                                        <ol className="text-sm text-blue-800 space-y-1 list-decimal list-inside">
+                                            <li>Busca la especie en el buscador de abajo</li>
+                                            <li>Revisa la información encontrada</li>
+                                            <li>Copia manualmente los datos al formulario de la izquierda</li>
+                                            <li>Completa los campos faltantes según sea necesario</li>
+                                        </ol>
+                                    </div>
+                                    
+                                    {/* Iframe embebido con la página de búsqueda */}
+                                    <div className="border rounded-lg overflow-hidden">
+                                        <iframe 
+                                            src="http://localhost:8000/species_search.html"
+                                            className="w-full h-[800px] border-0"
+                                            title="Buscador de Especies"
+                                            sandbox="allow-scripts allow-same-origin allow-forms"
+                                        />
+                                    </div>
+                                    
+                                    <div className="text-xs text-muted-foreground bg-gray-50 p-3 rounded">
+                                        <p><strong>Nota:</strong> Esta herramienta busca información en bases de datos externas. Los resultados deben ser verificados y adaptados según sea necesario para el contexto de Galápagos.</p>
+                                    </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </div>
+                </div>
             </div>
         </RoleBasedGuard>
     );

@@ -27,6 +27,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [userEmail, setUserEmailState] = useState<string | null>(null);
   const [researcher, setResearcher] = useState<Omit<Researcher, 'password'> | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [mounted, setMounted] = useState(false);
   const { toast } = useToast();
 
   const fetchResearcherData = useCallback(async (email: string | null) => {
@@ -40,6 +41,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, []);
 
   useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  useEffect(() => {
+    if (!mounted) return;
+    
     const storedRole = localStorage.getItem('galapagos-auth-role') as UserRole | null;
     const storedEmail = localStorage.getItem('galapagos-auth-email');
 
@@ -61,7 +68,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setIsLoading(false);
     }
     initializeAuth();
-  }, [fetchResearcherData]);
+  }, [fetchResearcherData, mounted]);
 
   const login = async (email: string, password: string): Promise<{ success: boolean; error?: string }> => {
     setIsLoading(true);
@@ -113,7 +120,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await fetchResearcherData(userEmail);
   }, [userEmail, fetchResearcherData]);
   
-  if (isLoading && role === null) { 
+  if (!mounted || (isLoading && role === null)) { 
     return (
       <div className="flex items-center justify-center min-h-screen bg-background">
         <p className="text-foreground text-lg">Cargando aplicación...</p>
